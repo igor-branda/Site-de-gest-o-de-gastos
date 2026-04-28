@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FinControl • Seu dinheiro sob controle</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="container" id="app">
+        <div id="authScreen" style="display: flex;">
+            <div class="auth-card">
+                <h2>💰 FinControl</h2>
+                <p>Seu dinheiro sob controle • Completamente gratuito</p>
+
+                <div class="auth-tabs">
+                    <button class="tab-btn active" id="tabLoginBtn">Entrar</button>
+                    <button class="tab-btn" id="tabRegisterBtn">Criar conta</button>
+                </div>
+
+                <div id="loginForm">
+                    <form id="loginFormElement" onsubmit="return false;">
+                        <div class="input-field">
+                            <label>E-mail</label>
+                            <input type="email" name="email" id="loginEmail" placeholder="seu@email.com"
+                                autocomplete="email">
+                        </div>
+                        <div class="input-field">
+                            <label>Senha</label>
+                            <input type="password" name="senha" id="loginSenha" placeholder="••••••"
+                                autocomplete="current-password">
+                        </div>
+                        <button class="btn-adicionar" id="loginBtn"
+                            style="width: 100%; margin-top: 16px;">Entrar</button>
+                        <div id="loginError" class="error-msg hidden"></div>
+                    </form>
+                </div>
+
+                <div id="registerForm" style="display: none;">
+                    <form id="registerFormElement" onsubmit="return false;">
+                        <div class="input-field">
+                            <label>Nome</label>
+                            <input type="text" name="nome" id="regNome" placeholder="Seu nome" autocomplete="name">
+                        </div>
+                        <div class="input-field">
+                            <label>E-mail</label>
+                            <input type="email" name="email" id="regEmail" placeholder="seu@email.com"
+                                autocomplete="email">
+                        </div>
+                        <div class="input-field">
+                            <label>Senha</label>
+                            <input type="password" name="senha" id="regSenha" placeholder="mínimo 4 caracteres"
+                                autocomplete="new-password">
+                        </div>
+                        <button class="btn-adicionar" id="registerBtn" style="width: 100%; margin-top: 16px;">Criar
+                            conta</button>
+                        <div id="registerError" class="error-msg hidden"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="mainScreen" style="display: none;">
+            <div class="header">
+                <div class="header-top">
+                    <h1>💰 FinControl</h1>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-darkmode" id="darkModeBtn">🌙 Modo Escuro</button>
+                        <button class="btn-logout" id="logoutBtn">🚪 Sair</button>
+                    </div>
+                </div>
+                <p>Olá, <span id="userNome"></span>! • Seu dinheiro sob controle</p>
+            </div>
+
+            <div class="saldo-card">
+                <div class="saldo-label">💵 SALDO DISPONÍVEL</div>
+                <div class="saldo-valor" id="saldoValor">R$ 0,00</div>
+                <div class="saldo-ajuda">⏱ Atualizado automaticamente</div>
+            </div>
+
+            <div class="alertas-card">
+                <h3>⚠️ Alertas de Gastos</h3>
+                <div class="alerta-config">
+                    <div class="input-field">
+                        <label>Limite mensal (R$)</label>
+                        <input type="number" id="limiteGastos" step="100" placeholder="Ex: 2000" value="2000">
+                    </div>
+                    <button class="btn-salvar-limite" id="salvarLimiteBtn">💾 Salvar limite</button>
+                </div>
+                <div id="alertaMensagem" class="alerta-mensagem hidden"></div>
+            </div>
+
+            <div class="sugestoes-card">
+                <h3>💡 Sugestões de Gastos Ideais</h3>
+                <p class="sugestoes-desc">Baseado no seu limite de <span id="limiteExibido">R$ 2.000</span>, recomendamos:</p>
+                <div class="sugestoes-grid">
+                    <div class="sugestao-item">
+                        <span class="sugestao-categoria">🏠 Moradia</span>
+                        <span class="sugestao-valor" id="sugestaoMoradia">R$ 0</span>
+                        <span class="sugestao-percentual">(30%)</span>
+                    </div>
+                    <div class="sugestao-item">
+                        <span class="sugestao-categoria">🍽️ Alimentação</span>
+                        <span class="sugestao-valor" id="sugestaoAlimentacao">R$ 0</span>
+                        <span class="sugestao-percentual">(25%)</span>
+                    </div>
+                    <div class="sugestao-item">
+                        <span class="sugestao-categoria">🚗 Transporte</span>
+                        <span class="sugestao-valor" id="sugestaoTransporte">R$ 0</span>
+                        <span class="sugestao-percentual">(15%)</span>
+                    </div>
+                    <div class="sugestao-item">
+                        <span class="sugestao-categoria">🎵 Lazer</span>
+                        <span class="sugestao-valor" id="sugestaoLazer">R$ 0</span>
+                        <span class="sugestao-percentual">(10%)</span>
+                    </div>
+                    <div class="sugestao-item">
+                        <span class="sugestao-categoria">💰 Economia</span>
+                        <span class="sugestao-valor" id="sugestaoEconomia">R$ 0</span>
+                        <span class="sugestao-percentual">(20%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grafico-card">
+                <h3>📊 Resumo de Transações (filtrado)</h3>
+                <div style="display: flex; justify-content: center;">
+                    <canvas id="graficoTransacoes" width="400" height="220"
+                        style="max-width: 280px; max-height: 280px;"></canvas>
+                </div>
+                <p style="text-align: center; font-size: 0.75rem; margin-top: 12px; color: var(--text-secondary);">
+                    💰 Valores filtrados atualmente</p>
+            </div>
+
+            <div class="consulta-rapida">
+                <h3>🔍 Filtrar transações</h3>
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label>Tipo</label>
+                            <select id="tipoTransacao">
+                                <option value="todas">📋 Todas</option>
+                                <option value="despesa">🔴 Despesas</option>
+                                <option value="receita">🟢 Receitas</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label>Período</label>
+                            <select id="periodo">
+                                <option value="todas">📅 Todas as datas</option>
+                                <option value="mesAtual">📆 Mês atual</option>
+                            </select>
+                        </div>
+                        <button class="btn-consultar" id="consultarBtn">Aplicar filtro →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nova-transacao-card">
+                <h3>➕ Adicionar nova transação</h3>
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label>Descrição</label>
+                            <input type="text" id="novaDescricao" placeholder="Ex: Mercado, Luz, Ifood...">
+                        </div>
+                        <div class="input-field">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="novoValor" step="0.01" placeholder="0,00">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label>Tipo</label>
+                            <select id="novoTipo">
+                                <option value="despesa">🔴 Despesa (gasto)</option>
+                                <option value="receita">🟢 Receita (ganho)</option>
+                            </select>
+                        </div>
+                        <div class="input-field">
+                            <label>Data</label>
+                            <input type="date" id="novaData">
+                        </div>
+                        <button class="btn-adicionar" id="adicionarBtn">+ Adicionar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loadingFeedback" class="loading hidden">
+                <div class="spinner"></div>
+                <span>Atualizando...</span>
+            </div>
+
+            <div id="listaTransacoes" class="transacoes-area"></div>
+
+            <div class="acoes-footer">
+                <button class="btn-limpar" id="limparBtn">🗑️ Limpar todas as transações</button>
+            </div>
+
+            <footer>🔒 Dados salvos apenas no seu navegador • FinControl • Seu dinheiro sob controle</footer>
+        </div>
+    </div>
+
+    <div id="modalEditar" class="modal">
+        <div class="modal-content">
+            <span class="modal-fechar">&times;</span>
+            <h3>✏️ Editar transação</h3>
+            <div class="input-field">
+                <label>Descrição</label>
+                <input type="text" id="editDescricao">
+            </div>
+            <div class="input-field">
+                <label>Valor (R$)</label>
+                <input type="number" id="editValor" step="0.01">
+            </div>
+            <div class="input-field">
+                <label>Tipo</label>
+                <select id="editTipo">
+                    <option value="despesa">🔴 Despesa (gasto)</option>
+                    <option value="receita">🟢 Receita (ganho)</option>
+                </select>
+            </div>
+            <div class="input-field">
+                <label>Data</label>
+                <input type="date" id="editData">
+            </div>
+            <button class="btn-salvar-edicao" id="salvarEdicaoBtn">💾 Salvar alterações</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
